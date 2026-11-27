@@ -46,7 +46,7 @@
   .burger span{position:absolute;left:12px;height:1px;background:var(--key);transition:top .35s cubic-bezier(.6,0,.2,1),transform .35s cubic-bezier(.6,0,.2,1) .25s,width .35s,background .45s}
   .burger span:nth-child(1){top:18px;width:20px}
   .burger span:nth-child(2){top:27px;width:12px}
-  .burger:hover span:nth-child(2){width:20px}
+  @media (hover:hover){.burger:not(.open):hover span:nth-child(2){width:20px}}
   .burger.open{background:var(--key)}
   .burger.open span{background:#fff;width:20px;top:22px}
   .burger.open span:nth-child(1){transform:rotate(45deg)}
@@ -167,6 +167,8 @@
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
   .gsum{display:flex;align-items:center;gap:30px;margin-bottom:30px}
   .ring{width:116px;height:116px;flex:none}
+  .ring circle[data-dash]{transition:stroke-dasharray 1.6s cubic-bezier(.2,.7,.2,1),stroke-dashoffset 1.6s cubic-bezier(.2,.7,.2,1)}
+  .pc small{font-size:inherit;color:inherit;margin:0}
   .gsum .gl div{font-size:14px;color:var(--sub);line-height:2}
   .gsum .gl span{font-size:24px;color:var(--key);margin-left:10px;font-variant-numeric:tabular-nums}
   .gsum .gl i{display:inline-block;width:9px;height:9px;margin-right:8px}
@@ -709,12 +711,21 @@ const io = new IntersectionObserver((ents) => {
     if (!e.isIntersecting) return;
     e.target.classList.add('in');
     e.target.querySelectorAll('.count').forEach(runCount);
-    e.target.querySelectorAll('[data-w]').forEach((i) => { i.style.width = i.dataset.w; });
+    grow(e.target);
     io.unobserve(e.target);
   });
 }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-function watch() { document.querySelectorAll('.rv:not(.in)').forEach((el) => io.observe(el)); }
-watch();
+function grow(root) {
+  root.querySelectorAll('[data-w]').forEach((i) => { i.style.width = i.dataset.w; });
+  root.querySelectorAll('[data-dash]').forEach((c) => { c.style.strokeDasharray = c.dataset.dash; c.style.strokeDashoffset = c.dataset.off || 0; });
+}
+// 数字を読み込んでから見張る（読み込み前は中身が空でページが縮んでいて、下の方まで先に出てしまうため）
+function watch() {
+  document.querySelectorAll('.rv:not(.in)').forEach((el) => io.observe(el));
+  document.querySelectorAll('.in').forEach((el) => { grow(el); el.querySelectorAll('.count').forEach(runCount); });
+}
+document.querySelectorAll('.hero .rv').forEach((el) => io.observe(el));
+setTimeout(watch, 25000);
 
 async function getJson(url, ms) {
   const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
@@ -725,7 +736,7 @@ async function getJson(url, ms) {
 async function load() {
   let data = null, live = false;
   if (API_URL) { try { data = await getJson(API_URL, 15000); live = !!(data && data.channel); } catch (e) { data = null; } }
-  if (!data) { try { data = await getJson(SNAPSHOT_URL, 8000); } catch (e) { $('live-text').textContent = '数字を読み込めませんでした'; return; } }
+  if (!data) { try { data = await getJson(SNAPSHOT_URL, 8000); } catch (e) { $('live-text').textContent = '数字を読み込めませんでした'; watch(); return; } }
   render(data, live);
 }
 
@@ -833,14 +844,14 @@ function renderAudience(d) {
   const C = 2 * Math.PI * 50;
   $('gsum').innerHTML = `
     <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--gray2)" stroke-width="10"/>
-      <circle cx="60" cy="60" r="50" fill="none" stroke="var(--female)" stroke-width="10" stroke-dasharray="${C * fp / 100} ${C}" transform="rotate(-90 60 60)"/>
-      <circle cx="60" cy="60" r="50" fill="none" stroke="var(--male)" stroke-width="10" stroke-dasharray="${C * mp / 100} ${C}" stroke-dashoffset="${-C * fp / 100}" transform="rotate(-90 60 60)"/></svg>
-    <div class="gl"><div><i style="background:var(--female)"></i>女性<span>${fp.toFixed(1)}%</span></div><div><i style="background:var(--male)"></i>男性<span>${mp.toFixed(1)}%</span></div>${oth / tot > 0.0005 ? `<div><i style="background:var(--other)"></i>答えていない方<span>${(oth / tot * 100).toFixed(1)}%</span></div>` : ''}</div>`;
+      <circle cx="60" cy="60" r="50" fill="none" stroke="var(--female)" stroke-width="10" stroke-dasharray="0 ${C}" data-dash="${C * fp / 100} ${C}" transform="rotate(-90 60 60)"/>
+      <circle cx="60" cy="60" r="50" fill="none" stroke="var(--male)" stroke-width="10" stroke-dasharray="0 ${C}" data-dash="${C * mp / 100} ${C}" data-off="${-C * fp / 100}" transform="rotate(-90 60 60)"/></svg>
+    <div class="gl"><div><i style="background:var(--female)"></i>女性<span class="pc" data-c="${fp}"></span></div><div><i style="background:var(--male)"></i>男性<span class="pc" data-c="${mp}"></span></div>${oth / tot > 0.0005 ? `<div><i style="background:var(--other)"></i>答えていない方<span class="pc" data-c="${oth / tot * 100}"></span></div>` : ''}</div>`;
   // 年齢ごとの、女性（左）と男性（右）
   const used = ages.filter((k) => by[k] && (by[k].female + by[k].male + by[k].other) > 0);
   const peak = Math.max(...used.map((k) => Math.max(by[k].female, by[k].male))) || 1;
   $('bfly').innerHTML = `<thead><tr><td class="n l"></td><td class="bl" style="text-align:right">女性</td><td class="age"></td><td class="br">男性</td><td class="n r"></td></tr></thead><tbody>` +
-    used.map((k) => `<tr><td class="n l">${by[k].female.toFixed(1)}%</td><td class="bl"><div class="hb"><i data-w="${by[k].female / peak * 100}%"></i></div></td><td class="age">${lab[k]}</td><td class="br"><div class="hb"><i data-w="${by[k].male / peak * 100}%"></i></div></td><td class="n r">${by[k].male.toFixed(1)}%</td></tr>`).join('') + '</tbody>';
+    used.map((k) => `<tr><td class="n l"><span class="pc" data-c="${by[k].female}"></span></td><td class="bl"><div class="hb"><i data-w="${by[k].female / peak * 100}%"></i></div></td><td class="age">${lab[k]}</td><td class="br"><div class="hb"><i data-w="${by[k].male / peak * 100}%"></i></div></td><td class="n r"><span class="pc" data-c="${by[k].male}"></span></td></tr>`).join('') + '</tbody>';
   const sum = (k) => by[k].female + by[k].male + by[k].other;
   const sorted = used.slice().sort((x, y) => sum(y) - sum(x));
   const top2 = sorted.slice(0, 2), share2 = top2.reduce((s, k) => s + sum(k), 0);
@@ -848,13 +859,14 @@ function renderAudience(d) {
 
   const rows = (list, name) => {
     const s = list.reduce((a, r) => a + r.views, 0) || 1;
-    return list.filter((r) => r.views / s >= 0.01).slice(0, 6).map((r) => `<div class="row"><span>${name(r)}</span><span>${(r.views / s * 100).toFixed(1)}%</span><div class="bar"><i data-w="${(r.views / s * 100).toFixed(1)}%"></i></div></div>`).join('');
+    return list.filter((r) => r.views / s >= 0.01).slice(0, 6).map((r) => `<div class="row"><span>${name(r)}</span><span class="pc" data-c="${r.views / s * 100}"></span><div class="bar"><i data-w="${(r.views / s * 100).toFixed(1)}%"></i></div></div>`).join('');
   };
   const ss = d.subscribedStatus || [];
   if (ss.length) {
     const s = ss.reduce((a, r) => a + r.views, 0) || 1;
     const un = (ss.find((r) => r.subscribedStatus === 'UNSUBSCRIBED') || { views: 0 }).views / s * 100;
-    $('subs-split').innerHTML = `<div class="big">${un.toFixed(1)}<small>%</small></div><div class="bar" style="height:4px;margin:12px 0 14px"><i data-w="${un.toFixed(1)}%"></i></div><p class="muted" style="margin:0">いつもの視聴者さんの外にも、<br>毎週の動画が届いています。</p>`;
+    $('subs-split').innerHTML = `<div class="big"><span id="un-pc"></span></div><div class="bar" style="height:4px;margin:12px 0 14px"><i data-w="${un.toFixed(1)}%"></i></div><p class="muted" style="margin:0">いつもの視聴者さんの外にも、<br>毎週の動画が届いています。</p>`;
+    setCount($('un-pc'), un, (x) => x.toFixed(1), '%');
   } else { $('subs-split').closest('.card').style.display = 'none'; }
 
   const tsName = { BROWSE: 'ホーム画面', RELATED_VIDEO: 'おすすめ（関連動画）', YT_SEARCH: 'YouTubeの検索', SUBSCRIBER: 'ホーム画面・登録チャンネル', EXT_URL: 'ほかのサイト', NO_LINK_OTHER: '直接・その他', NO_LINK_EMBEDDED: '埋め込み', PLAYLIST: '再生リスト', NOTIFICATION: '通知', SHORTS: 'ショート', YT_CHANNEL: 'チャンネルのページ', YT_OTHER_PAGE: 'YouTubeのほかのページ', END_SCREEN: '動画の終わりの画面', HASHTAGS: 'ハッシュタグ', ADVERTISING: '広告', YT_PLAYLIST_PAGE: '再生リストのページ', CAMPAIGN_CARD: 'キャンペーン', ANNOTATION: 'カード', SOUND_PAGE: '音源のページ', PRODUCT_PAGE: '商品のページ', LIVE_REDIRECT: 'ライブ', IMMERSIVE_LIVE: 'ライブ' };
@@ -871,6 +883,7 @@ function renderAudience(d) {
     let nm; try { nm = new Intl.DisplayNames(['ja'], { type: 'region' }); } catch (e) { nm = null; }
     $('country').innerHTML = rows(co, (r) => esc((nm && nm.of(r.country)) || r.country));
   } else { $('country').closest('.card').style.display = 'none'; }
+  $('audience').querySelectorAll('[data-c]').forEach((el) => setCount(el, Number(el.dataset.c), (x) => x.toFixed(1), '%'));
 }
 
 // ページの上に戻る（上の帯は貼りついているので、#top では動かない）

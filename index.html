@@ -33,6 +33,7 @@
   header.top.scrolled{border-bottom-color:var(--line)}
   header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:72px;max-width:1200px}
   .logo{display:flex;align-items:center;gap:14px;text-decoration:none}
+  .logo .ic{width:34px;height:34px;border-radius:50%;object-fit:cover;display:block;border:1px solid var(--line)}
   .logo .mk{width:22px;height:22px;position:relative}
   .logo .mk::before{content:"";position:absolute;inset:0;border:1px solid var(--key)}
   .logo .mk::after{content:"";position:absolute;width:10px;height:10px;right:-5px;bottom:-5px;background:var(--pale)}
@@ -286,7 +287,7 @@
 
 <header class="top" id="top">
   <div class="wrap">
-    <a class="logo" href="#"><span class="mk"></span><span>MINIMALIST JUN</span></a>
+    <a class="logo" href="#"><img class="ic" id="logo-ic" src="https://yt3.ggpht.com/naf008R6h8RFJO2zksYdVwrQfSeHEJVbP4TohKfJnpJ5bX-oulK5hPfAQTwzumoZ8Qr4bknrBQ=s240-c-k-c0x00ffffff-no-rj" alt="ミニマリストじゅん" width="34" height="34"><span>MINIMALIST JUN</span></a>
     <nav class="menu">
       <a href="#numbers">CHANNEL</a>
       <a href="#audience" id="nav-aud">AUDIENCE</a>
@@ -674,6 +675,7 @@ function render(d, live) {
 
   // チャンネル
   if (d.channel) {
+    if (d.channel.icon) $('logo-ic').src = d.channel.icon;
     setCount($('s-subs'), d.channel.subscribers, fInt, '人');
     $('s-subs-note').textContent = `動画 ${comma(d.channel.videos)}本・総再生 ${Math.round(d.channel.totalViews / 1e4)}万回`;
   }

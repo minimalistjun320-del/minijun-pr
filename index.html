@@ -572,7 +572,7 @@
 
 <script>
 // Apps Script のウェブアプリのURL（デプロイしたら、ここに入れる）。空のときは控えの数字を出す
-const API_URL = '';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxKtwmJeHnO0molnmyGmCB_uRPsBR3Fr0BrTOwMPEEmKBYfj74ZmV157z9hXAzldrT0_g/exec';
 const SNAPSHOT_URL = 'data/snapshot.json';
 const PRICE = 100000;
 // uFitさまの2回目（2026-12-19 20時公開）より前は、「2回目のご依頼」を出さない
@@ -679,12 +679,12 @@ function render(d, live) {
     setCount($('s-subs'), d.channel.subscribers, fInt, '人');
     $('s-subs-note').textContent = `動画 ${comma(d.channel.videos)}本・総再生 ${Math.round(d.channel.totalViews / 1e4)}万回`;
   }
-  const a28 = d.last28 && d.last28.ALL, lg = d.last28 && d.last28.VIDEO_ON_DEMAND;
+  const a28 = d.last28 && d.last28.ALL, lg = d.last28 && (d.last28.videoOnDemand || d.last28.VIDEO_ON_DEMAND);
   if (a28) {
     setCount($('s-views'), a28.views, fMan, '万回');
     $('s-views-note').textContent = lg ? `うち長尺の動画 ${Math.round(lg.views / a28.views * 100)}%` : ' ';
     setCount($('s-hours'), a28.estimatedMinutesWatched / 60, fMan, '万時間');
-    $('s-hours-note').textContent = lg && lg.views ? `長尺は1回あたり 平均${mmss(lg.estimatedMinutesWatched * 60 / lg.views)}` : `1日あたり 約${comma(a28.estimatedMinutesWatched / 60 / 28)}時間`;
+    $('s-hours-note').textContent = `1日あたり 約${comma(a28.estimatedMinutesWatched / 60 / 28)}時間`;
     const net = (a28.subscribersGained || 0) - (a28.subscribersLost || 0);
     if (net > 0) $('s-subs-note').textContent += `・28日で +${comma(net)}人`;
   }
@@ -785,7 +785,7 @@ function renderAudience(d) {
     $('subs-split').innerHTML = `<div class="big">${un.toFixed(1)}<small>%</small></div><div class="bar" style="height:4px;margin:12px 0 14px"><i data-w="${un.toFixed(1)}%"></i></div><p class="muted" style="margin:0">いつもの視聴者さんの外にも、<br>毎週の動画が届いています。</p>`;
   } else { $('subs-split').closest('.card').style.display = 'none'; }
 
-  const tsName = { BROWSE: 'ホーム画面', RELATED_VIDEO: 'おすすめ（関連動画）', YT_SEARCH: 'YouTubeの検索', SUBSCRIBER: '登録チャンネル', EXT_URL: 'ほかのサイト', NO_LINK_OTHER: '直接・その他', NO_LINK_EMBEDDED: '埋め込み', PLAYLIST: '再生リスト', NOTIFICATION: '通知', SHORTS: 'ショート', YT_CHANNEL: 'チャンネルのページ', YT_OTHER_PAGE: 'YouTubeのほかのページ', END_SCREEN: '動画の終わりの画面', HASHTAGS: 'ハッシュタグ', ADVERTISING: '広告', YT_PLAYLIST_PAGE: '再生リストのページ', CAMPAIGN_CARD: 'キャンペーン', ANNOTATION: 'カード', SOUND_PAGE: '音源のページ', PRODUCT_PAGE: '商品のページ', LIVE_REDIRECT: 'ライブ', IMMERSIVE_LIVE: 'ライブ' };
+  const tsName = { BROWSE: 'ホーム画面', RELATED_VIDEO: 'おすすめ（関連動画）', YT_SEARCH: 'YouTubeの検索', SUBSCRIBER: 'ホーム画面・登録チャンネル', EXT_URL: 'ほかのサイト', NO_LINK_OTHER: '直接・その他', NO_LINK_EMBEDDED: '埋め込み', PLAYLIST: '再生リスト', NOTIFICATION: '通知', SHORTS: 'ショート', YT_CHANNEL: 'チャンネルのページ', YT_OTHER_PAGE: 'YouTubeのほかのページ', END_SCREEN: '動画の終わりの画面', HASHTAGS: 'ハッシュタグ', ADVERTISING: '広告', YT_PLAYLIST_PAGE: '再生リストのページ', CAMPAIGN_CARD: 'キャンペーン', ANNOTATION: 'カード', SOUND_PAGE: '音源のページ', PRODUCT_PAGE: '商品のページ', LIVE_REDIRECT: 'ライブ', IMMERSIVE_LIVE: 'ライブ' };
   const tr = d.trafficSources || [];
   if (tr.length) $('traffic').innerHTML = rows(tr, (r) => tsName[r.insightTrafficSourceType] || r.insightTrafficSourceType);
   else $('traffic').closest('.card').style.display = 'none';

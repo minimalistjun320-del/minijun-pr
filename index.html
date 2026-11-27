@@ -133,7 +133,7 @@
 
   /* 数字 */
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-  .stat{position:relative;padding:32px 22px 28px;background:var(--gray)}
+  .stat{position:relative;padding:32px 22px 28px;background:#fff;border:1px solid var(--line)}
   .stat::before{content:"";position:absolute;left:0;top:0;width:3px;height:0;background:var(--key);transition:height 1s .2s cubic-bezier(.2,.7,.2,1)}
   .in .stat::before{height:44px}
   .stat .label{font-size:15px;color:var(--ink);letter-spacing:.08em;line-height:1.7;min-height:3.4em}
@@ -247,8 +247,8 @@
   .fine{font-size:14px;color:var(--sub);margin-top:20px;line-height:2}
 
   /* 流れ */
-  .flow{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;counter-reset:step}
-  .step{background:var(--gray);padding:26px 18px 24px;position:relative}
+  .flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;counter-reset:step}
+  .step{background:#fff;border:1px solid var(--line);padding:26px 18px 24px;position:relative}
   .step::before{counter-increment:step;content:"0" counter(step);display:block;font-size:24px;color:var(--key);letter-spacing:.04em;line-height:1}
   .step::after{content:"";position:absolute;right:0;top:0;width:12px;height:12px;background:var(--pale)}
   .step h4{font-size:18px;margin:12px 0 6px;color:var(--key);letter-spacing:.06em}
@@ -295,7 +295,7 @@
   }
 
   @media (max-width:1180px){
-    .flow{grid-template-columns:repeat(4,1fr)}
+    .flow{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
   @media (max-width:960px){
     .hero .wrap{grid-template-columns:1fr}
@@ -306,7 +306,7 @@
     .vgrid{grid-template-columns:1fr 1fr}
     .aud,.promise,.row2{grid-template-columns:1fr}
     .why{grid-template-columns:1fr;gap:56px}
-    .flow{grid-template-columns:1fr 1fr 1fr}
+    .flow{grid-template-columns:repeat(3,minmax(0,1fr))}
     .work{grid-template-columns:1fr;gap:24px}
   }
   @media (max-width:600px){
@@ -334,7 +334,7 @@
     .stats{gap:10px}
     .stat{padding:24px 14px 20px}
     .vgrid{grid-template-columns:1fr;gap:28px}
-    .flow{grid-template-columns:1fr 1fr}
+    .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
     .inc{grid-template-columns:1fr}
     .price-box .body{padding:36px 20px}
     .tbl th,.tbl td{padding:12px 6px;font-size:15px}
@@ -533,7 +533,7 @@
           2〜3分ほど、使っている場面とともにご紹介します。
         </p>
         <ul class="inc">
-          <li>構成案のご共有</li>
+          <li>ご指定の公開日での公開</li>
           <li>初稿のご確認（限定公開のURL）</li>
           <li>概要欄へのリンク・固定コメント</li>
           <li>公開1週間後のレポート</li>
@@ -576,11 +576,10 @@
     <div class="flow">
       <div class="step rv"><h4>ご返信</h4><p>このページをご覧のうえ、<br>お送りしたメールに<br>ご返信ください。</p></div>
       <div class="step rv d1"><h4>検討</h4><p>商品を拝見して、<br>ご紹介できるかを<br>お返事します。</p></div>
-      <div class="step rv d2"><h4>試す</h4><p>2週間ほど使います。<br>合わなければ、<br>ここで正直にお伝えします。</p></div>
-      <div class="step rv"><h4>構成案</h4><p>どの場面で、<br>何を話すかをご共有します。</p></div>
-      <div class="step rv d1"><h4>初稿</h4><p>限定公開のURLで、<br>ご確認いただきます。</p></div>
-      <div class="step rv d2"><h4>公開</h4><p>毎週土曜の20時に<br>公開します。</p></div>
-      <div class="step rv"><h4>レポート</h4><p>1週間後に、<br>数字をまとめて<br>お送りします。</p></div>
+      <div class="step rv d2"><h4>試す</h4><p>1週間ほど使います。<br>合わなければ、<br>ここで正直にお伝えします。</p></div>
+      <div class="step rv"><h4>初稿</h4><p>限定公開のURLで、<br>ご確認いただきます。</p></div>
+      <div class="step rv d1"><h4>公開</h4><p>ご指定の公開日に、<br>公開します。</p></div>
+      <div class="step rv d2"><h4>レポート</h4><p>1週間後に、<br>数字をまとめて<br>お送りします。</p></div>
     </div>
   </div>
 </section>

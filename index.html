@@ -208,12 +208,13 @@
   .fine{font-size:11px;color:var(--faint);margin-top:20px;line-height:2}
 
   /* 流れ */
-  .flow{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;counter-reset:step}
+  .flow{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;counter-reset:step}
   .step{background:var(--gray);padding:26px 18px 24px;position:relative}
   .step::before{counter-increment:step;content:"0" counter(step);display:block;font-size:22px;color:var(--key);letter-spacing:.04em;line-height:1}
   .step::after{content:"";position:absolute;right:0;top:0;width:12px;height:12px;background:var(--pale)}
   .step h4{font-size:14px;margin:14px 0 8px;color:var(--key);letter-spacing:.1em}
   .step p{font-size:11px;color:var(--sub);margin:0;line-height:1.9}
+  .step p br{display:none}
 
   .promise{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
   .promise .card{border:0;background:var(--gray)}
@@ -508,12 +509,13 @@
       <p class="lead">ご返信をいただいてから公開まで、およそ1か月が目安です。</p>
     </div>
     <div class="flow">
-      <div class="step rv"><h4>ご返信</h4><p>お送りしたメールに、<br>商品と時期を添えて<br>ご返信ください。</p></div>
-      <div class="step rv d1"><h4>試す</h4><p>2週間ほど使います。<br>合わなければ、<br>ここで正直にお伝えします。</p></div>
-      <div class="step rv d2"><h4>構成案</h4><p>どの場面で、<br>何を話すかをご共有します。</p></div>
-      <div class="step rv"><h4>初稿</h4><p>限定公開のURLで、<br>ご確認いただきます。</p></div>
-      <div class="step rv d1"><h4>公開</h4><p>毎週土曜の20時に<br>公開します。</p></div>
-      <div class="step rv d2"><h4>レポート</h4><p>1週間後に、<br>数字をまとめて<br>お送りします。</p></div>
+      <div class="step rv"><h4>ご返信</h4><p>このページをご覧のうえ、<br>お送りしたメールに<br>ご返信ください。</p></div>
+      <div class="step rv d1"><h4>検討</h4><p>商品を拝見して、<br>ご紹介できるかを<br>お返事します。</p></div>
+      <div class="step rv d2"><h4>試す</h4><p>2週間ほど使います。<br>合わなければ、<br>ここで正直にお伝えします。</p></div>
+      <div class="step rv"><h4>構成案</h4><p>どの場面で、<br>何を話すかをご共有します。</p></div>
+      <div class="step rv d1"><h4>初稿</h4><p>限定公開のURLで、<br>ご確認いただきます。</p></div>
+      <div class="step rv d2"><h4>公開</h4><p>毎週土曜の20時に<br>公開します。</p></div>
+      <div class="step rv"><h4>レポート</h4><p>1週間後に、<br>数字をまとめて<br>お送りします。</p></div>
     </div>
   </div>
 </section>
@@ -556,6 +558,11 @@
       お送りしたメールに、そのままご返信ください。<br>
       商品・ご希望の公開時期・広告での二次利用の有無を<br>
       お知らせいただけると、お話がスムーズです。
+    </p>
+    <p class="t rv">
+      いただいた内容と商品を拝見して、<br>
+      ご紹介できるかどうかを、あらためてお返事します。<br>
+      ご期待に添えない場合もございますので、あらかじめご了承ください。
     </p>
     <div class="rv"><a class="btn" href="#top">ページの上に戻る<span class="ar"></span></a></div>
     <p class="small rv">

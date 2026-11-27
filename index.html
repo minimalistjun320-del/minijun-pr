@@ -200,11 +200,12 @@
   .big small{font-size:18px;font-weight:400;color:var(--sub);margin-left:4px}
 
   /* 理由：「01」に四角が重なる */
-  .why{display:grid;grid-template-columns:1fr 1fr;gap:70px 80px}
+  .why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px 48px}
+  .why p br{display:none}
   .why .n{position:relative;display:inline-block;font-size:30px;color:var(--key);letter-spacing:.06em;line-height:1;padding:10px 14px 0 0}
   .why .n::after{content:"";position:absolute;right:-6px;top:0;width:26px;height:26px;background:var(--pale);z-index:-1;transform:translate(10px,-10px);opacity:0;transition:transform .9s .3s cubic-bezier(.2,.7,.2,1),opacity .9s .3s}
   .why .in .n::after,.why .it.in .n::after{transform:none;opacity:1}
-  .why h3{font-size:22px;margin:20px 0 12px;line-height:1.7;color:var(--key);letter-spacing:.06em}
+  .why h3{font-size:20px;margin:20px 0 12px;line-height:1.7;color:var(--key);letter-spacing:.04em}
   .why p{font-size:16px;color:var(--sub);margin:0;line-height:2.1}
 
   /* 実績 */
@@ -487,21 +488,13 @@
           「この人が言うなら」と受け取ってもらえます。
         </p>
       </div>
-      <div class="it rv">
+      <div class="it rv d2">
         <div class="n">03</div>
         <h3>公開のあとに、<br>数字のレポートをお送りします</h3>
         <p>
           公開1週間後に、インプレッション・クリック率・<br>
           視聴維持率・年齢と性別をまとめてお届けします。<br>
           <span id="repeat-why">どの案件でも、必ずお送りします。</span>
-        </p>
-      </div>
-      <div class="it rv d1">
-        <div class="n">04</div>
-        <h3>毎週土曜20時、<br>決まった時間に公開します</h3>
-        <p>
-          公開日が決まっているので、<br>
-          セールやキャンペーンの時期に合わせやすいです。
         </p>
       </div>
     </div>

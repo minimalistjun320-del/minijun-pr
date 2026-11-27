@@ -231,14 +231,20 @@
   .faq summary i{position:relative;width:12px;height:12px;justify-self:end}
   .faq summary i::before,.faq summary i::after{content:"";position:absolute;left:0;top:50%;width:12px;height:1px;background:var(--key);transition:transform .3s}
   .faq summary i::after{transform:rotate(90deg)}
-  .faq details[open] summary i::after{transform:rotate(0)}
-  .faq .a{display:grid;grid-template-columns:34px 1fr;padding:0 4px 24px;font-size:15px;color:var(--sub);line-height:2.1}
+  .faq details.op summary i::after{transform:rotate(0)}
+  .faq details.op summary span{color:var(--key)}
+  .faq summary span{transition:color .3s}
+  .faq .a{overflow:hidden;display:grid;grid-template-columns:34px 1fr;padding:0 4px 24px;font-size:15px;color:var(--sub);line-height:2.1}
   .faq .a b{color:var(--faint);font-size:15px}
 
   /* 問い合わせ */
   .contact{text-align:center}
   .contact p.t{color:var(--sub);margin:0 0 40px;font-size:15px;line-height:2.1}
   .mail{display:inline-block;font-size:clamp(17px,2.4vw,24px);letter-spacing:.1em;text-decoration:none;color:var(--key);border-bottom:1px solid var(--key);padding-bottom:6px;margin-bottom:40px}
+  .totop{display:inline-flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.24em;color:var(--key);text-decoration:none;padding:8px 2px}
+  .totop .up{position:relative;width:1px;height:18px;background:var(--key);transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+  .totop .up::after{content:"";position:absolute;left:0;top:0;width:6px;height:1px;background:var(--key);transform-origin:left center;transform:rotate(-50deg)}
+  .totop:hover .up{transform:translateY(-4px)}
   .contact .small{font-size:13px;color:var(--faint);margin-top:40px;line-height:2}
 
   footer{border-top:1px solid var(--line);padding:34px 0 50px;font-size:12px;letter-spacing:.1em;color:var(--faint)}
@@ -568,7 +574,7 @@
       ご紹介できるかどうかを、あらためてお返事します。<br>
       ご期待に添えない場合もございますので、あらかじめご了承ください。
     </p>
-    <div class="rv"><a class="btn" href="#top">ページの上に戻る<span class="ar"></span></a></div>
+    <div class="rv"><a class="totop" id="totop" href="#">PAGE TOP<span class="up"></span></a></div>
     <p class="small rv">
       このページの数字は、開くたびにYouTubeから読み込んでいます。<br>
       少し時間をおいて開くと、新しい数字になっています。
@@ -806,6 +812,32 @@ function renderAudience(d) {
     $('country').innerHTML = rows(co, (r) => esc((nm && nm.of(r.country)) || r.country));
   } else { $('country').closest('.card').style.display = 'none'; }
 }
+
+// ページの上に戻る（上の帯は貼りついているので、#top では動かない）
+$('totop').addEventListener('click', (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+
+// よくある質問：開く・閉じるときに、すっと伸び縮みする
+document.querySelectorAll('.faq details').forEach((d) => {
+  const sum = d.querySelector('summary'), a = d.querySelector('.a');
+  let anim = null;
+  sum.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (anim) anim.cancel();
+    if (!d.classList.contains('op')) {
+      d.open = true; d.classList.add('op');
+      const h = a.offsetHeight;
+      if (reduce) return;
+      anim = a.animate([{ height: '0px', opacity: 0, transform: 'translateY(-6px)' }, { height: h + 'px', opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      anim.onfinish = () => { anim = null; };
+    } else {
+      d.classList.remove('op');
+      if (reduce) { d.open = false; return; }
+      const h = a.offsetHeight;
+      anim = a.animate([{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 320, easing: 'cubic-bezier(.4,0,.2,1)' });
+      anim.onfinish = () => { d.open = false; anim = null; };
+    }
+  });
+});
 
 load();
 </script>

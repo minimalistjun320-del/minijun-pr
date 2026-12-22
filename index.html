@@ -11,6 +11,21 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="https://yt3.ggpht.com/naf008R6h8RFJO2zksYdVwrQfSeHEJVbP4TohKfJnpJ5bX-oulK5hPfAQTwzumoZ8Qr4bknrBQ=s240-c-k-c0x00ffffff-no-rj">
 <link rel="apple-touch-icon" href="https://yt3.ggpht.com/naf008R6h8RFJO2zksYdVwrQfSeHEJVbP4TohKfJnpJ5bX-oulK5hPfAQTwzumoZ8Qr4bknrBQ=s240-c-k-c0x00ffffff-no-rj">
+<script>
+// 数字の読み込みは、フォントや見た目より先に始める（少しでも早く出すため）
+// GitHub の自動更新（.github/workflows/snapshot.yml）は、このファイルの中の最初のURLを読む。?warm=1 は「先に取り直しておいて」の印
+const WARM_URL = 'https://script.google.com/macros/s/AKfycbxKtwmJeHnO0molnmyGmCB_uRPsBR3Fr0BrTOwMPEEmKBYfj74ZmV157z9hXAzldrT0_g/exec?warm=1';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxKtwmJeHnO0molnmyGmCB_uRPsBR3Fr0BrTOwMPEEmKBYfj74ZmV157z9hXAzldrT0_g/exec';
+// 控えの数字：GitHub が30分ごとに作り直す。読めないときは、ページと一緒に置いてある控え
+const SNAPSHOT_URLS = ['https://raw.githubusercontent.com/minimalistjun320-del/minijun-pr/data/snapshot.json', 'data/snapshot.json'];
+async function getJson(url, ms) {
+  const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+  try { const r = await fetch(url, { signal: c.signal, cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+const early = { latest: getJson(API_URL, 90000).catch(() => null), snap: getJson(SNAPSHOT_URLS[0], 6000).catch(() => null) };
+</script>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -103,8 +118,27 @@
   .live{display:inline-flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.12em;color:var(--sub);margin-top:48px}
   .dot{width:7px;height:7px;background:#2f7d56;position:relative}
   .dot::after{content:"";position:absolute;inset:-4px;border:1px solid #3d9a6b;opacity:.6;animation:pulse 2.4s infinite}
+  .live{min-height:34px}
+  .live .mini{display:none;position:relative;width:34px;height:34px;flex:none}
+  .live.loading .mini{display:block} .live.loading .dot{display:none}
+  .live .pct{display:none;font-weight:500;color:var(--key);font-variant-numeric:tabular-nums;min-width:3em}
+  .live.loading .pct{display:inline-block}
   .live.snap .dot{background:var(--faint)} .live.snap .dot::after{display:none}
   @keyframes pulse{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+
+  /* 読み込み中の画面：アイコンのまわりの線が、％に合わせて1周する */
+  .ld{position:fixed;inset:0;z-index:60;background:#fff;display:grid;place-items:center;text-align:center;transition:opacity .4s,visibility 0s .4s;
+    animation:ld-safe 0s 25s forwards}
+  .ld.out{opacity:0;visibility:hidden;pointer-events:none}
+  @keyframes ld-safe{to{visibility:hidden;opacity:0;pointer-events:none}}
+  .ld .ic{position:relative;width:128px;height:128px;margin:0 auto 22px}
+  .ic-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+  .ic-ring circle{fill:none;stroke:var(--line);stroke-width:3}
+  .ic-ring .p{stroke:var(--key);stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .12s linear}
+  .ic-face{position:absolute;inset:9%;width:82%;height:82%;border-radius:50%;object-fit:cover;background:var(--gray)}
+  .ld .n{font-size:44px;font-weight:500;line-height:1.2;color:var(--key);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .ld .n small{font-size:20px;margin-left:4px}
+  .ld p{margin:12px 0 0;font-size:16px;color:var(--sub);letter-spacing:.12em}
 
   /* 右の「余白」の四角 */
   .frame{position:relative;width:100%;max-width:380px;aspect-ratio:1;justify-self:end}
@@ -345,6 +379,14 @@
 </style>
 </head>
 <body>
+<noscript><style>.ld{display:none}</style></noscript>
+<div class="ld" id="ld" role="status">
+  <div>
+    <div class="ic"><svg class="ic-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="57"/><circle class="p" pathLength="100" cx="60" cy="60" r="57"/></svg><img class="ic-face" src="https://yt3.ggpht.com/naf008R6h8RFJO2zksYdVwrQfSeHEJVbP4TohKfJnpJ5bX-oulK5hPfAQTwzumoZ8Qr4bknrBQ=s240-c-k-c0x00ffffff-no-rj" alt=""></div>
+    <div class="n" aria-hidden="true"><span id="ld-n">0</span><small>%</small></div>
+    <p>最新の数字を読み込んでいます</p>
+  </div>
+</div>
 
 <div class="side" aria-hidden="true"><span id="side-text"></span></div>
 
@@ -383,7 +425,7 @@
         <a class="btn fill" href="#numbers">チャンネルの数字<span class="ar"></span></a>
         <a class="btn" href="#price">料金<span class="ar"></span></a>
       </div>
-      <div class="live rv d3" id="live"><span class="dot"></span><span id="live-text">数字を読み込んでいます</span></div>
+      <div class="live rv d3" id="live"><span class="mini"><svg class="ic-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="57"/><circle class="p" pathLength="100" cx="60" cy="60" r="57"/></svg><img class="ic-face" src="https://yt3.ggpht.com/naf008R6h8RFJO2zksYdVwrQfSeHEJVbP4TohKfJnpJ5bX-oulK5hPfAQTwzumoZ8Qr4bknrBQ=s240-c-k-c0x00ffffff-no-rj" alt=""></span><span class="dot"></span><span id="live-text">数字を読み込んでいます</span><span class="pct" id="live-n" aria-hidden="true"></span></div>
     </div>
     <div class="frame" id="frame" aria-hidden="true">
       <span class="f1"></span><span class="f2"></span><span class="f3"></span>
@@ -638,10 +680,6 @@
 </footer>
 
 <script>
-// Apps Script のウェブアプリのURL（デプロイしたら、ここに入れる）。空のときは控えの数字を出す
-const API_URL = 'https://script.google.com/macros/s/AKfycbxKtwmJeHnO0molnmyGmCB_uRPsBR3Fr0BrTOwMPEEmKBYfj74ZmV157z9hXAzldrT0_g/exec';
-// 控えの数字：GitHub が30分ごとに作り直す（.github/workflows/snapshot.yml）。読めないときは、ページと一緒に置いてある控え
-const SNAPSHOT_URLS = ['https://raw.githubusercontent.com/minimalistjun320-del/minijun-pr/data/snapshot.json', 'data/snapshot.json'];
 document.getElementById('side-text').textContent = 'MINIMALIST JUN　・　FOR BRANDS　・　'.repeat(30);
 const PRICE = 100000;
 // uFitさまの2回目（2026-12-19 20時公開）より前は、「2回目のご依頼」を出さない
@@ -690,8 +728,10 @@ function mmss(sec) { const m = Math.floor(sec / 60), s = Math.round(sec % 60); r
 // 上の帯：少し下がったら線を出す
 addEventListener('scroll', () => $('top').classList.toggle('scrolled', scrollY > 10), { passive: true });
 
-// はじめの2行：1文字ずつ出す
-(function () {
+// はじめの2行：1文字ずつ出す（ロード画面が閉じるときに始める）
+function startHero() {
+  if (startHero.done) return; startHero.done = true;
+  document.querySelectorAll('.hero .rv').forEach((el) => io.observe(el));
   const box = $('typed'); let k = 0;
   box.querySelectorAll('div').forEach((row) => {
     row.innerHTML = '<p style="margin:0">' + [...row.dataset.t].map((c) => `<span>${esc(c)}</span>`).join('') + '</p>';
@@ -703,7 +743,7 @@ addEventListener('scroll', () => $('top').classList.toggle('scrolled', scrollY >
     spans.forEach((s, i) => setTimeout(() => s.classList.add('on'), 500 + i * 70 + (i >= box.querySelector('div').querySelectorAll('span').length ? 200 : 0)));
   }, 200);
   setTimeout(() => $('frame').classList.add('in'), 400);
-})();
+}
 
 // 数字が増えていく動き（画面に入ったときに動く）
 // quiet：最新の数字に静かに差し替えるとき。もう見えている数字は、0から数え直さない
@@ -758,44 +798,61 @@ function watch() {
   document.querySelectorAll('.in').forEach((el) => { grow(el); el.querySelectorAll('.count').forEach(runCount); });
 }
 countAll();
-document.querySelectorAll('.hero .rv').forEach((el) => io.observe(el));
-setTimeout(watch, 95000);
 
-async function getJson(url, ms) {
-  const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
-  try { const r = await fetch(url, { signal: c.signal, cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return await r.json(); }
-  finally { clearTimeout(t); }
+
+// 読み込み中の％。YouTubeからの返事は1回でまとめて届くので、途中の割合は「かかりそうな時間」から出す目安。届いたら100%にする
+function meter(box, num, tau) {
+  const ring = box.querySelector('.ic-ring .p');
+  let p = 0, last = performance.now();
+  const draw = () => { num.textContent = Math.floor(p); ring.style.strokeDashoffset = 100 - p; };
+  const id = setInterval(() => { const t = performance.now(); p += (97 - p) * (1 - Math.exp(-(t - last) / tau)); last = t; draw(); }, 40);
+  draw();
+  return {
+    slower: (ms) => { tau = ms; },
+    done: () => { clearInterval(id); p = 100; draw(); }
+  };
 }
+const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
-// 1. 控えの数字（30分ごとに新しくなる）を、すぐに出す
-// 2. 裏でウェブアプリから最新の数字を読み、届いたら静かに差し替える（作り直しで30秒以上かかることがある）
-// 控えが古いとき（1日以上前）は、すぐには出さずに最新を待つ
+// 1. ロード画面（アイコンと％）を出しながら、控えの数字（30分ごとに新しくなる）を読む。ふつうは1秒以内
+// 2. ページを出したあと、裏で最新の数字を読む。その間は、いちばん上に「更新しています ◯%」と出し、届いたら静かに差し替える
+// 控えが古いとき（1日以上前）は、ロード画面のまま最新を待つ（20秒まで）
 const HOUR = 36e5;
 const ageOf = (d) => Date.now() - Date.parse(d.updatedAt);
 const whole = (d) => !!(d && d.channel && d.last28 && d.last28.ALL && (d.recent || []).length && (d.ageGender || []).length);
 async function readSnapshot() {
-  let best = null;
-  for (const u of SNAPSHOT_URLS) {
-    try { const d = await getJson(u, 6000); if (whole(d) && (!best || d.updatedAt > best.updatedAt)) best = d; } catch (e) { /* 次の控えを読む */ }
-    if (best && ageOf(best) < 24 * HOUR) break;
-  }
-  return best;
+  const a = await early.snap;
+  if (whole(a) && ageOf(a) < 24 * HOUR) return a;
+  const b = await getJson(SNAPSHOT_URLS[1], 6000).catch(() => null);
+  return [a, b].filter(whole).sort((x, y) => (x.updatedAt < y.updatedAt ? 1 : -1))[0] || null;
 }
 async function load() {
-  const latest = getJson(API_URL, 90000).then((d) => (whole(d) ? d : null)).catch(() => null);
-  const snap = await readSnapshot();
+  const m = meter($('ld'), $('ld-n'), 350);
+  const latest = early.latest.then((d) => (whole(d) ? d : null));
   let shown = null;
   const show = (d) => { shown = d; render(d, ageOf(d) < 3 * HOUR); };
-  if (snap && ageOf(snap) < 24 * HOUR) show(snap);
-  else {
-    $('live-text').textContent = '最新の数字を読み込んでいます';
-    const d = await Promise.race([latest, new Promise((ok) => setTimeout(ok, snap ? 45000 : 90000))]);
-    if (d || snap) show(d || snap);
-  }
+  const open = async () => { m.done(); await wait(180); $('ld').classList.add('out'); startHero(); };
+
+  const snap = await Promise.race([readSnapshot(), latest.then((d) => d || new Promise(() => {}))]);
+  let first = snap;
+  if (!snap || ageOf(snap) >= 24 * HOUR) { m.slower(5000); first = (await Promise.race([latest, wait(20000)])) || snap; }
+  await wait(600 - performance.now());          // 一瞬だけ光って消えるのを防ぐ
+  if (first) show(first);
+  open();
+
+  // 最新がまだなら、いちばん上に％を出して待つ
+  const live = $('live'), text = $('live-text');
+  let m2 = null;
+  const timer = setTimeout(() => {
+    live.classList.add('loading');
+    text.dataset.after = text.textContent; text.textContent = '最新の数字に更新しています';
+    m2 = meter(live, { set textContent(v) { $('live-n').textContent = v + '%'; } }, 1500);
+  }, 0);
   const d = await latest;
-  if (!d) { if (!shown) { $('live-text').textContent = '数字を読み込めませんでした'; watch(); } return; }
-  if (shown && d.updatedAt <= shown.updatedAt) return;
-  quiet = !!shown; show(d); quiet = false;
+  clearTimeout(timer);
+  if (m2) { m2.done(); await wait(250); live.classList.remove('loading'); text.textContent = text.dataset.after; }
+  if (d && (!shown || d.updatedAt > shown.updatedAt)) { quiet = !!shown; show(d); quiet = false; }
+  if (!shown) { text.textContent = '数字を読み込めませんでした'; watch(); }
 }
 
 // 並びを作り直す。もう出ていたカードは、出たままにする

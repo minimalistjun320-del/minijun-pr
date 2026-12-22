@@ -1,0 +1,46 @@
+# ページが最初に出す「控えの数字」を、30分ごとに作り直す
+#   ウェブアプリ（Apps Script）から読む → 中身を確かめる → data ブランチの snapshot.json を置き換える
+#   ・ページのファイル（main）は触らない。data ブランチはいつも最新の1つだけ
+#   ・ついでにウェブアプリの「取っておいた数字」も新しくなるので、開いたときの読み込みも速くなる
+name: 控えの数字を更新
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/snapshot.yml']
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: snapshot
+  cancel-in-progress: true
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: 最新の数字を読んで、控えを置き換える
+        run: |
+          api=$(curl -sfL "https://raw.githubusercontent.com/$REPO/main/index.html" | grep -o "https://script.google.com/macros/s/[^']*" | head -1)
+          mkdir out
+          if ! curl -sfL -m 180 --retry 2 --retry-delay 20 "$api" -o out/snapshot.json; then
+            echo "::warning::ウェブアプリを読めませんでした。前の控えを残します"; exit 0
+          fi
+          if ! jq -e '.channel.subscribers and .last28.ALL and (.recent|length>0) and (.ageGender|length>0)' out/snapshot.json > /dev/null; then
+            echo "::warning::数字がそろっていません。前の控えを残します"; exit 0
+          fi
+          jq -r '"\(.updatedAt)　最近の動画 \(.recent|length)本・実績 \(.tieups|length)本　\(.errors)"' out/snapshot.json
+          cd out
+          git init -q -b data
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add snapshot.json
+          git commit -q -m "控えの数字（自動）"
+          git push -q -f "https://x-access-token:$GH_TOKEN@github.com/$REPO.git" data
+      - name: 60日で自動停止しないようにする
+        run: gh api -X PUT "repos/$REPO/actions/workflows/snapshot.yml/enable" || true
